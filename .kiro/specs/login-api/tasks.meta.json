@@ -1,0 +1,89 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create Pydantic schemas for login request and token response": [
+      {
+        "executionId": "647c835c-a93f-4686-ac7a-bb77ebb5cdc1",
+        "chatSessionId": "sess_0c3ac9a2-779b-4335-8cf2-3774c4ebefa2",
+        "timestamp": 1784627343210
+      },
+      {
+        "executionId": "647c835c-a93f-4686-ac7a-bb77ebb5cdc1",
+        "chatSessionId": "sess_0c3ac9a2-779b-4335-8cf2-3774c4ebefa2",
+        "timestamp": 1784628151477
+      }
+    ],
+    "1.2 Add `authenticate_user` and `create_refresh_token` to auth utilities": [
+      {
+        "executionId": "569df49e-86aa-4d73-adf1-a160641fd77c",
+        "chatSessionId": "sess_9538e133-bb56-4b69-8d1c-beb63e548f1e",
+        "timestamp": 1784628239011
+      },
+      {
+        "executionId": "569df49e-86aa-4d73-adf1-a160641fd77c",
+        "chatSessionId": "sess_9538e133-bb56-4b69-8d1c-beb63e548f1e",
+        "timestamp": 1784628528764
+      },
+      {
+        "executionId": "93336b4c-563d-422e-80f7-ef22c21cc8e0",
+        "chatSessionId": "sess_ccebf019-83d0-4676-a5fe-f13f4367100e",
+        "timestamp": 1784628540333
+      },
+      {
+        "executionId": "93336b4c-563d-422e-80f7-ef22c21cc8e0",
+        "chatSessionId": "sess_ccebf019-83d0-4676-a5fe-f13f4367100e",
+        "timestamp": 1784628548714
+      }
+    ],
+    "1. Create auth schemas and extend auth utilities": [
+      {
+        "executionId": "569df49e-86aa-4d73-adf1-a160641fd77c",
+        "chatSessionId": "sess_9538e133-bb56-4b69-8d1c-beb63e548f1e",
+        "timestamp": 1784628528867
+      }
+    ],
+    "2.1 Create the auth router with login endpoint": [
+      {
+        "executionId": "2291fd97-f3a1-4bba-917f-9530027f4209",
+        "chatSessionId": "sess_c664e661-570b-4ac7-bde8-003e1f68c90d",
+        "timestamp": 1784628693103
+      },
+      {
+        "executionId": "2291fd97-f3a1-4bba-917f-9530027f4209",
+        "chatSessionId": "sess_c664e661-570b-4ac7-bde8-003e1f68c90d",
+        "timestamp": 1784628948649
+      }
+    ],
+    "2.2 Register auth router in main.py": [
+      {
+        "executionId": "a304857b-1a4b-441f-a624-45d6d6ede443",
+        "chatSessionId": "sess_47871e9b-ba11-4a33-9eab-de904e79b13a",
+        "timestamp": 1784629029354
+      },
+      {
+        "executionId": "a304857b-1a4b-441f-a624-45d6d6ede443",
+        "chatSessionId": "sess_47871e9b-ba11-4a33-9eab-de904e79b13a",
+        "timestamp": 1784629262173
+      }
+    ],
+    "2. Implement auth router and register in main app": [
+      {
+        "executionId": "a304857b-1a4b-441f-a624-45d6d6ede443",
+        "chatSessionId": "sess_47871e9b-ba11-4a33-9eab-de904e79b13a",
+        "timestamp": 1784629262251
+      }
+    ],
+    "3. Checkpoint - Verify endpoint works": [
+      {
+        "executionId": "b55b475d-b560-4153-b69d-dbd583c8246f",
+        "chatSessionId": "sess_d84fb050-01b4-4142-971f-f3a6254174c2",
+        "timestamp": 1784629298737
+      },
+      {
+        "executionId": "b55b475d-b560-4153-b69d-dbd583c8246f",
+        "chatSessionId": "sess_d84fb050-01b4-4142-971f-f3a6254174c2",
+        "timestamp": 1784629489086
+      }
+    ]
+  }
+}

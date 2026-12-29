@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run Backend Tests on Python Save",
+      "trigger": "PostFileSave",
+      "description": "Automatically runs backend unit tests whenever a Python file is saved, providing quick feedback on regressions.",
+      "matcher": "\\.py$",
+      "action": {
+        "type": "command",
+        "command": "cd /home/anju/Kiro/demominikanban/backend && python -m pytest tests/ -x -q 2>&1 | tail -20",
+        "timeout": 60
+      },
+      "enabled": false
+    }
+  ]
+}

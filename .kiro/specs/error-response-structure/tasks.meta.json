@@ -1,0 +1,110 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create `backend/app/exceptions.py` with AppException class": [
+      {
+        "executionId": "9c050f70-d35a-45f6-bda9-5c1af09db46a",
+        "chatSessionId": "sess_f419fd03-d51e-40c1-9490-b5a79ff5bc62",
+        "timestamp": 1784707415280
+      },
+      {
+        "executionId": "9c050f70-d35a-45f6-bda9-5c1af09db46a",
+        "chatSessionId": "sess_f419fd03-d51e-40c1-9490-b5a79ff5bc62",
+        "timestamp": 1784707662090
+      }
+    ],
+    "1.2 Create `backend/app/schemas/error.py` with error response models": [
+      {
+        "executionId": "1ff7052f-d6e1-4e96-981b-e00cf7d775e2",
+        "chatSessionId": "sess_8d159430-9492-447c-be91-991af2e3ac52",
+        "timestamp": 1784707680780
+      },
+      {
+        "executionId": "1ff7052f-d6e1-4e96-981b-e00cf7d775e2",
+        "chatSessionId": "sess_8d159430-9492-447c-be91-991af2e3ac52",
+        "timestamp": 1784708941187
+      }
+    ],
+    "1. Create exception infrastructure": [
+      {
+        "executionId": "1ff7052f-d6e1-4e96-981b-e00cf7d775e2",
+        "chatSessionId": "sess_8d159430-9492-447c-be91-991af2e3ac52",
+        "timestamp": 1784708941241
+      }
+    ],
+    "2.1 Modify `backend/app/main.py` to register all four exception handlers": [
+      {
+        "executionId": "1734468b-c1ec-496c-a124-1a8fe5d5e2e5",
+        "chatSessionId": "sess_3257a63a-082f-49b8-9515-3e9a55129c04",
+        "timestamp": 1784708966078
+      },
+      {
+        "executionId": "1734468b-c1ec-496c-a124-1a8fe5d5e2e5",
+        "chatSessionId": "sess_3257a63a-082f-49b8-9515-3e9a55129c04",
+        "timestamp": 1784709117784
+      }
+    ],
+    "2. Register global exception handlers": [
+      {
+        "executionId": "1734468b-c1ec-496c-a124-1a8fe5d5e2e5",
+        "chatSessionId": "sess_3257a63a-082f-49b8-9515-3e9a55129c04",
+        "timestamp": 1784709117839
+      }
+    ],
+    "4.1 Modify `backend/app/auth/utils.py` — replace HTTPException with AppException": [
+      {
+        "executionId": "c1669985-17b9-4875-8a56-521d396ce469",
+        "chatSessionId": "sess_6e0f4177-8c65-4526-af98-045cb5dd904c",
+        "timestamp": 1784709172101
+      },
+      {
+        "executionId": "c1669985-17b9-4875-8a56-521d396ce469",
+        "chatSessionId": "sess_6e0f4177-8c65-4526-af98-045cb5dd904c",
+        "timestamp": 1784709281585
+      }
+    ],
+    "4.2 Modify `backend/app/routers/tasks.py` — replace HTTPException with AppException": [
+      {
+        "executionId": "5ef7e17f-b5e7-4edf-af7e-fb9d2ad38091",
+        "chatSessionId": "sess_c554f3dc-00d0-42b2-a389-f76793cce11a",
+        "timestamp": 1784709436128
+      },
+      {
+        "executionId": "5ef7e17f-b5e7-4edf-af7e-fb9d2ad38091",
+        "chatSessionId": "sess_c554f3dc-00d0-42b2-a389-f76793cce11a",
+        "timestamp": 1784709561596
+      }
+    ],
+    "4.3 Modify `backend/app/routers/auth.py` — replace HTTPException with AppException": [
+      {
+        "executionId": "be91ba65-ccf7-440a-9cd1-ea802eca7f1a",
+        "chatSessionId": "sess_f54b5d20-2fde-49ca-881d-03ba6b1c3fc9",
+        "timestamp": 1784709589145
+      },
+      {
+        "executionId": "be91ba65-ccf7-440a-9cd1-ea802eca7f1a",
+        "chatSessionId": "sess_f54b5d20-2fde-49ca-881d-03ba6b1c3fc9",
+        "timestamp": 1784709652381
+      }
+    ],
+    "4. Migrate existing error raises": [
+      {
+        "executionId": "be91ba65-ccf7-440a-9cd1-ea802eca7f1a",
+        "chatSessionId": "sess_f54b5d20-2fde-49ca-881d-03ba6b1c3fc9",
+        "timestamp": 1784709652510
+      }
+    ],
+    "7. Final checkpoint": [
+      {
+        "executionId": "d84244da-ea59-4223-accc-21b2f10a5f46",
+        "chatSessionId": "sess_c2f6466a-4f73-44d4-9b1d-9b51a3f95698",
+        "timestamp": 1784709667817
+      },
+      {
+        "executionId": "d84244da-ea59-4223-accc-21b2f10a5f46",
+        "chatSessionId": "sess_c2f6466a-4f73-44d4-9b1d-9b51a3f95698",
+        "timestamp": 1784710769258
+      }
+    ]
+  }
+}
