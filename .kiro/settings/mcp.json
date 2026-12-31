@@ -1,29 +1,16 @@
 {
   "mcpServers": {
     "fetch": {
-      "command": "/home/anju/.local/bin/uvx",
-      "args": [
-        "--from",
-        "mcp-server-fetch==0.6.1",
-        "--with",
-        "mcp<1.8",
-        "mcp-server-fetch"
-      ],
-      "disabled": false
-    },
-    "figma": {
-      "url": "https://mcp.figma.com/mcp",
+      "command": "uvx",
+      "args": ["--from", "mcp-server-fetch==0.6.1", "--with", "mcp<1.8", "mcp-server-fetch"]
     },
     "atlassian-rovo": {
-      "url": "https://mcp.atlassian.com/v1/mcp/authv2",
-      "disabled": false,
-      "autoApprove": []
+      "url": "https://mcp.atlassian.com/v2/mcp"
     },
     "gitlab": {
       "type": "http",
       "url": "${GITLAB_MCP_URL}",
-      "disabled": true,
-      "autoApprove": []
+      "disabled": true
     }
   }
 }

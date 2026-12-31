@@ -1,58 +1,51 @@
-# MiniKanban - Project Structure
+---
+inclusion: always
+---
+
+# MiniKanban: Project Structure
 
 ```
-demominikanban/
-├── .env                        # Root env vars (DB credentials)
-├── docker-compose.yml          # Service orchestration
+minikanban/
+├── docker-compose.yml          # db, backend, frontend
+├── .env.example                # variable names only; copy to .env (git-ignored)
+├── .devcontainer/              # dev container: app + PostgreSQL
+├── .github/workflows/tests.yml # unit + Playwright tests with PostgreSQL
 ├── backend/
 │   ├── Dockerfile
-│   ├── requirements.txt        # Python dependencies (pinned)
+│   ├── requirements.txt            # pinned runtime dependencies
+│   ├── requirements-dev.txt        # adds pytest
+│   ├── tests/                      # pytest unit tests
 │   └── app/
-│       ├── __init__.py
-│       ├── main.py             # FastAPI app, middleware, startup
-│       ├── database.py         # SQLAlchemy engine, session, Base
-│       ├── models/             # SQLAlchemy ORM models
-│       │   ├── __init__.py     # Re-exports all models
-│       │   └── task.py
-│       ├── routers/            # API route handlers
-│       │   ├── __init__.py
-│       │   └── tasks.py
-│       └── schemas/            # Pydantic request/response schemas
-│           ├── __init__.py
-│           └── task.py
-└── frontend/
-    ├── Dockerfile
-    ├── package.json
-    ├── .env                    # Frontend env vars
-    ├── public/
-    │   └── index.html
-    └── src/
-        ├── index.js            # React entry point
-        ├── index.css           # Global styles
-        └── App.js              # Main app component (board UI)
+│       ├── main.py                 # FastAPI app, CORS, exception handlers, router registration
+│       ├── database.py             # engine, SessionLocal, Base, get_db
+│       ├── exceptions.py           # AppException
+│       ├── auth/utils.py           # password hashing, JWT create/verify, authenticate_user
+│       ├── models/                 # SQLAlchemy models (task.py, user.py), exported in __init__.py
+│       ├── routers/                # auth.py, tasks.py
+│       └── schemas/                # auth.py, error.py, task.py, exported in __init__.py
+├── frontend/
+│   ├── Dockerfile
+│   ├── package.json
+│   └── src/
+│       ├── index.js, index.tsx     # entry points (CRA uses index.js)
+│       ├── App.tsx                 # router: /login and protected /
+│       ├── KanbanBoard.js          # the board (plain JS, styled by index.css)
+│       ├── index.css               # Tailwind directives + board styles
+│       ├── components/ProtectedRoute.tsx
+│       ├── context/AuthContext.tsx
+│       ├── pages/                  # LoginPage.tsx, Dashboard.tsx
+│       └── utils/                  # authApi.ts, tokenStorage.ts
+├── e2e/                        # Playwright: playwright.config.ts, support/, tests/
+└── .kiro/                      # steering, agents, hooks, skills, specs, workflows, settings
 ```
 
-## Conventions for New Files
+## Where new files go
 
-- **New model** → `backend/app/models/<name>.py`, export in `models/__init__.py`
-- **New router** → `backend/app/routers/<name>.py`, register in `main.py`
-- **New schema** → `backend/app/schemas/<name>.py`, export in `schemas/__init__.py`
-- **New React component** → `frontend/src/components/<Name>.js`
-- **New React page** → `frontend/src/pages/<Name>.js`
-- **Shared utilities** → `backend/app/utils/` or `frontend/src/utils/`
-
-## Planned Additions
-
-```
-backend/app/
-├── auth/                 # JWT auth logic (dependencies, token utils)
-├── models/user.py        # User model with role field
-├── routers/auth.py       # Login/register endpoints
-└── schemas/user.py       # User schemas
-
-frontend/src/
-├── components/           # Reusable UI components
-├── pages/                # Page-level components
-├── context/              # React Context (auth state)
-└── utils/                # API helpers, token storage
-```
+- **Model:** `backend/app/models/<name>.py`, export it in `models/__init__.py`.
+- **Schemas:** `backend/app/schemas/<name>.py`, export them in `schemas/__init__.py`.
+- **Router:** `backend/app/routers/<name>.py`, register it in `main.py` with `app.include_router`.
+- **Backend unit test:** `backend/tests/test_<module>.py`.
+- **React page or component:** `frontend/src/pages/<Name>.tsx` or `frontend/src/components/<Name>.tsx`. New frontend files are TypeScript.
+- **API helper or hook:** `frontend/src/utils/`.
+- **Playwright test:** `e2e/tests/<area>.spec.ts`. Shared helpers go in `e2e/support/`.
+- **Spec:** `.kiro/specs/<ticket-id or short-name>/`.

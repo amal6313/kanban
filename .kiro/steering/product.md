@@ -1,41 +1,33 @@
-# MiniKanban - Product Overview
+---
+inclusion: always
+---
 
-## Purpose
+# MiniKanban: Product
 
-MiniKanban is a lightweight Kanban board application for managing tasks through visual workflow columns. It supports team collaboration with role-based access control.
+MiniKanban is a single-board Kanban app. A logged-in user sees three columns (To Do, In Progress, Done) and can add, move and delete task cards.
 
-## Roles
+This file describes what the code does today. Where the code falls short of the intended product, it is listed under "Known gaps" so new work does not assume behavior that is not there.
 
-### Admin
-- Full CRUD on all tasks (any user's tasks)
-- Manage users (create, deactivate, assign roles)
-- Configure board settings (columns, WIP limits)
-- View activity logs
+## What works
 
-### User
-- Create, edit, and delete their own tasks
-- Move tasks between columns (To Do, In Progress, Done)
-- View all tasks on the board (read-only for others' tasks)
+- **Login.** `POST /api/auth/login` takes `email` and `password` and returns `access_token` and `refresh_token` (JWT, HS256). The frontend stores both in `localStorage` (`minikanban_access_token`, `minikanban_refresh_token`).
+- **Protected board.** `/` renders the board only for a valid, unexpired access token. Otherwise the user is redirected to `/login`. "Log Out" clears the tokens.
+- **Board.** Tasks have `title`, `description` and `status`. Valid statuses used by the UI: `todo`, `in_progress`, `done`.
+  - Add: the form sits in the To Do column. Title is required, description is optional. New tasks start in `todo`.
+  - Move: "Move Forward" and "Move Back" shift a card one column. There is no skipping a column.
+  - Delete: "Delete" removes the card immediately, with no confirmation.
+- **Board state is shared.** `GET /api/tasks` returns every task. There is one board per deployment.
 
-## Core Features
+## Known gaps (verify before relying on them)
 
-1. **Board View** - Three-column Kanban board (To Do, In Progress, Done)
-2. **Task Management** - Create tasks with title and description, move between columns
-3. **Authentication** - JWT-based login/registration
-4. **Role-Based Access** - Admin and User permissions enforced on both frontend and backend
-5. **Real-time Updates** - Board reflects current state on each interaction
+- No registration endpoint. Users must be inserted into the `users` table directly (see `e2e/support/seed_user.py` for a script that does this).
+- `User.role` (`user` by default) exists but no code checks it. There is no admin behavior.
+- Task endpoints (`/api/tasks`) do not require a token. The frontend board does not send one.
+- `Task.owner_id` is `NOT NULL` with a foreign key to `users.id`, but `TaskCreate` has no `owner_id`. Creating a task through the API is therefore expected to fail with a 500 until an owner is set. The board ignores the response status, so the card silently never appears.
+- `assignee_id` exists on the model but is not exposed by any schema.
+- Task `status` is a free string. The API does not reject values other than the three above.
+- `refresh_token` is issued but there is no refresh endpoint.
 
-## Task Lifecycle
+## Non-goals
 
-```
-[To Do] → [In Progress] → [Done]
-```
-
-Tasks can move forward or backward between adjacent columns.
-
-## Non-Goals
-
-- No real-time WebSocket sync (polling or refresh-based)
-- No file attachments
-- No multi-board support (single board per deployment)
-- No notification system
+No real-time sync (the board refetches after each action), attachments, multiple boards, or notifications.

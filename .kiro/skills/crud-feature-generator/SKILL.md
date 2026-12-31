@@ -1,5 +1,6 @@
 ---
-inclusion: manual
+name: crud-feature-generator
+description: Scaffold a new CRUD resource in MiniKanban (SQLAlchemy model, Pydantic schemas, FastAPI router, pytest tests, docs). Use only for net-new resources that map to one table, not for auth, reports or changes to existing resources.
 ---
 
 # CRUD Feature Generator
@@ -31,21 +32,21 @@ Fields: content: str, task_id: int, author_id: int
 
 ## When NOT to Use This Skill
 
-- **Auth endpoints** — Login, register, token refresh have unique flows that don't fit standard CRUD. Build those manually.
-- **Aggregation/reporting endpoints** — Dashboards, analytics, or cross-resource queries aren't CRUD.
-- **Actions or RPC-style operations** — Things like "move task to column" or "assign user" are behavioral, not resource-based.
-- **Modifying existing resources** — This skill creates new resources from scratch. Use it only for net-new entities, not to alter existing models/routes.
-- **Join tables or many-to-many relationships** — Association tables without their own identity (no standalone CRUD) shouldn't use this template.
-- **Resources with complex business logic** — If create/update requires multi-step validation, external service calls, or event publishing, write it manually so the logic isn't buried in boilerplate.
-- **Frontend-only features** — This skill targets the backend. UI components should be built separately.
+- **Auth endpoints** â€” Login, register, token refresh have unique flows that don't fit standard CRUD. Build those manually.
+- **Aggregation/reporting endpoints** â€” Dashboards, analytics, or cross-resource queries aren't CRUD.
+- **Actions or RPC-style operations** â€” Things like "move task to column" or "assign user" are behavioral, not resource-based.
+- **Modifying existing resources** â€” This skill creates new resources from scratch. Use it only for net-new entities, not to alter existing models/routes.
+- **Join tables or many-to-many relationships** â€” Association tables without their own identity (no standalone CRUD) shouldn't use this template.
+- **Resources with complex business logic** â€” If create/update requires multi-step validation, external service calls, or event publishing, write it manually so the logic isn't buried in boilerplate.
+- **Frontend-only features** â€” This skill targets the backend. UI components should be built separately.
 
 ## What Gets Generated
 
-1. **Database Model** — SQLAlchemy model in `backend/app/models/<resource>.py`
-2. **CRUD API Routes** — FastAPI router in `backend/app/routers/<resource>.py`
-3. **Validation Schemas** — Pydantic schemas in `backend/app/schemas/<resource>.py`
-4. **Tests** — pytest test file in `backend/tests/test_<resource>.py`
-5. **Documentation** — Endpoint summary in `docs/<resource>.md`
+1. **Database Model** â€” SQLAlchemy model in `backend/app/models/<resource>.py`
+2. **CRUD API Routes** â€” FastAPI router in `backend/app/routers/<resource>.py`
+3. **Validation Schemas** â€” Pydantic schemas in `backend/app/schemas/<resource>.py`
+4. **Tests** â€” pytest test file in `backend/tests/test_<resource>.py`
+5. **Documentation** â€” Endpoint summary in `docs/<resource>.md`
 
 ## Instructions
 
@@ -58,8 +59,10 @@ Create `backend/app/models/<resource>.py`:
 ```python
 from __future__ import annotations
 
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, func
-from sqlalchemy.orm import relationship
+from datetime import datetime
+
+from sqlalchemy import ForeignKey, String, Text, func
+from sqlalchemy.orm import Mapped, mapped_column
 
 from ..database import Base
 
@@ -67,15 +70,20 @@ from ..database import Base
 class <ResourceName>(Base):
     __tablename__ = "<resource_plural>"
 
-    id = Column(Integer, primary_key=True, index=True)
-    # Add fields based on user specification
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    # Add fields based on user specification, for example:
+    # name: Mapped[str] = mapped_column(String(255), nullable=False)
+    # task_id: Mapped[int] = mapped_column(ForeignKey("tasks.id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        server_default=func.now(), onupdate=func.now()
+    )
 ```
 
 Rules:
 - One model per file.
 - Always include `id`, `created_at`, `updated_at`.
+- Use SQLAlchemy 2.0 `Mapped[...]` and `mapped_column` (as in `models/task.py`), not `Column(...)`.
 - Use `ForeignKey` for relational fields.
 - Export the model in `backend/app/models/__init__.py`.
 
@@ -89,7 +97,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class <Resource>Base(BaseModel):
@@ -112,8 +120,7 @@ class <Resource>Response(<Resource>Base):
     created_at: datetime
     updated_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 ```
 
 Rules:
@@ -129,10 +136,11 @@ Create `backend/app/routers/<resource>.py`:
 ```python
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from ..database import get_db
+from ..exceptions import AppException
 from ..models import <ResourceName>
 from ..schemas import <Resource>Create, <Resource>Update, <Resource>Response
 
@@ -157,7 +165,7 @@ def create_<resource>(payload: <Resource>Create, db: Session = Depends(get_db)):
 def get_<resource>(<resource>_id: int, db: Session = Depends(get_db)):
     obj = db.query(<ResourceName>).filter(<ResourceName>.id == <resource>_id).first()
     if not obj:
-        raise HTTPException(status_code=404, detail="<ResourceName> not found")
+        raise AppException(message="<ResourceName> not found", status_code=404)
     return obj
 
 
@@ -165,7 +173,7 @@ def get_<resource>(<resource>_id: int, db: Session = Depends(get_db)):
 def update_<resource>(<resource>_id: int, payload: <Resource>Update, db: Session = Depends(get_db)):
     obj = db.query(<ResourceName>).filter(<ResourceName>.id == <resource>_id).first()
     if not obj:
-        raise HTTPException(status_code=404, detail="<ResourceName> not found")
+        raise AppException(message="<ResourceName> not found", status_code=404)
     for key, value in payload.model_dump(exclude_unset=True).items():
         setattr(obj, key, value)
     db.commit()
@@ -177,7 +185,7 @@ def update_<resource>(<resource>_id: int, payload: <Resource>Update, db: Session
 def delete_<resource>(<resource>_id: int, db: Session = Depends(get_db)):
     obj = db.query(<ResourceName>).filter(<ResourceName>.id == <resource>_id).first()
     if not obj:
-        raise HTTPException(status_code=404, detail="<ResourceName> not found")
+        raise AppException(message="<ResourceName> not found", status_code=404)
     db.delete(obj)
     db.commit()
     return None
@@ -189,6 +197,7 @@ Rules:
 - Support `skip` and `limit` query params on list endpoint.
 - Use `exclude_unset=True` for partial updates.
 - Return 201 on create, 204 on delete.
+- Raise `AppException(message, status_code)` for errors, never `HTTPException`. Responses then keep the `{message, status, data}` shape.
 - Register the router in `backend/app/main.py`.
 
 ### Step 4: Tests
@@ -264,7 +273,8 @@ class TestList<ResourceName>:
 ```
 
 Rules:
-- Use `TestClient` from FastAPI.
+- Use `TestClient` from FastAPI. Importing `app.main` creates tables, so these tests need `DATABASE_URL` to point at a reachable PostgreSQL.
+- Delete the records a test creates, or use unique values, so tests can run in any order.
 - Group tests by operation using classes.
 - Cover success and error paths.
 - Test validation (422) for bad payloads.

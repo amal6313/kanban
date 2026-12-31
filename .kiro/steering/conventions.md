@@ -1,50 +1,37 @@
-# MiniKanban - Coding Conventions
+---
+inclusion: always
+---
 
-## Python (Backend)
+# MiniKanban: Coding Conventions
 
-### Style
-- Follow PEP 8. Max line length: 88 (Black formatter default).
-- Use type hints on all function signatures.
-- Prefer `from __future__ import annotations` for forward references.
+## Python (backend)
 
-### Naming
-- Files/modules: `snake_case.py`
-- Classes: `PascalCase`
-- Functions/variables: `snake_case`
-- Constants: `UPPER_SNAKE_CASE`
+- PEP 8, type hints on function signatures, `from __future__ import annotations` in new modules. No formatter or linter is configured; keep lines near 88 characters.
+- Names: `snake_case` files, functions and variables; `PascalCase` classes; `UPPER_SNAKE_CASE` constants.
+- One model per file in `models/`, one router per resource in `routers/`, one schema file per resource in `schemas/`. Routes use the prefix `/api/<resource>`.
+- Models use SQLAlchemy 2.0 `Mapped[...]` and `mapped_column`.
+- Schemas: separate `Create`, `Update` and `Response` classes. Use `model_config = ConfigDict(from_attributes=True)` on response schemas in new code (older schemas still use `class Config`).
+- Use `Depends(get_db)` for sessions. Set `response_model` on every route.
+- Errors: raise `AppException(message=..., status_code=...)`. Do not return raw dicts with error codes. All errors reach the client as `{message, status, data}`.
+- Imports: standard library, third party, then local. Use relative imports inside `app`.
+- Never log or return password hashes, tokens or secrets.
 
-### Patterns
-- One model per file in `models/`.
-- One router per resource in `routers/`. Prefix with `/api/<resource>`.
-- Schemas: separate `Create`, `Update`, and `Response` classes per resource.
-- Use `Depends()` for DB sessions and auth dependencies.
-- Raise `HTTPException` for error responses; don't return raw dicts with status codes.
+## TypeScript / React (frontend)
 
-### Imports
-- Group: stdlib → third-party → local (relative).
-- Use relative imports within the `app` package (e.g., `from ..database import get_db`).
+- Functional components and hooks only. One component per file, file name matches the component.
+- New files are TypeScript (`.ts`, `.tsx`). `KanbanBoard.js` is the one plain-JS file. Converting it is a separate change.
+- Names: `PascalCase.tsx` components, `camelCase.ts` utilities, `kebab-case` CSS classes, `UPPER_SNAKE_CASE` constants.
+- Keep API calls in `utils/`, not inline in components. Read config from `process.env.REACT_APP_*`.
+- Use Context for cross-cutting state (auth). Avoid prop drilling beyond two levels.
+- The login and dashboard shell use Tailwind classes. The board uses classes from `index.css`.
 
-## JavaScript/React (Frontend)
+## Tests
 
-### Style
-- Functional components only (no class components).
-- Use hooks (`useState`, `useEffect`, `useCallback`, `useContext`).
-- One component per file. File name matches component name.
-
-### Naming
-- Components/files: `PascalCase.js`
-- Utility files: `camelCase.js`
-- CSS classes: `kebab-case`
-- Constants: `UPPER_SNAKE_CASE`
-
-### Patterns
-- Keep API calls in utility functions or custom hooks, not inline in components.
-- Use environment variables via `process.env.REACT_APP_*`.
-- Prop-drill sparingly; prefer Context for cross-cutting state (auth, theme).
+- Backend: pytest in `backend/tests/`. Browser: Playwright in `e2e/tests/`. See `testing.md`.
 
 ## General
 
-- Pin dependency versions in `requirements.txt` and `package.json`.
-- Never commit `.env` files with real credentials (dev defaults only).
-- Keep Docker images small; use Alpine variants where possible.
-- Write meaningful commit messages: `<type>: <short description>` (e.g., `feat: add user authentication`).
+- Pin dependency versions. Say why when you add one.
+- Never commit `.env` or real credentials. Add new variable names to `.env.example`.
+- Commit messages: `<type>: <short description>` (`feat`, `fix`, `chore`, `docs`, `test`, `refactor`).
+- Keep Docker images small. Prefer Alpine or slim variants.
