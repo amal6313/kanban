@@ -15,12 +15,13 @@ Before starting any implementation work, always read the project steering docume
 3. `.kiro/steering/structure.md` — file layout and naming conventions
 4. `.kiro/steering/conventions.md` — coding style and patterns
 5. `.kiro/steering/api-guidelines.md` — REST API design rules
+6. `.kiro/steering/testing.md` - test layers and commands
 
 Do not skip this step. These documents are the source of truth for all implementation decisions.
 
 ## CRUD Feature Generator
 
-When adding a new domain resource that needs standard CRUD operations (Create, Read, Update, Delete), use the CRUD Feature Generator skill located at `.kiro/skills/crud-feature-generator.md`. Activate it to scaffold the model, schema, router, and tests for the new resource. This ensures consistency across all resources in the project.
+When adding a new domain resource that needs standard CRUD operations (Create, Read, Update, Delete), use the CRUD Feature Generator skill located at `.kiro/skills/crud-feature-generator/SKILL.md`. Activate it to scaffold the model, schema, router, and tests for the new resource. This ensures consistency across all resources in the project.
 
 ## Code Standards
 
@@ -45,7 +46,7 @@ When adding a new domain resource that needs standard CRUD operations (Create, R
 - Prefix all routes with `/api/<resource>` (plural nouns).
 - Use `response_model` on every route for explicit serialization.
 - Use `Depends()` for DB sessions (`get_db`) and auth dependencies.
-- Raise `HTTPException` for all error responses — never return raw dicts with status codes.
+- Raise `AppException(message, status_code)` for all error responses (the handlers in `main.py` turn it into the `{message, status, data}` shape) — never return raw dicts with status codes.
 
 ### HTTP Status Codes
 - `201` for successful resource creation (POST).
@@ -67,7 +68,7 @@ When adding a new domain resource that needs standard CRUD operations (Create, R
 - Test at minimum: create (201), get all (200), get by ID (200), get not found (404), update (200), update not found (404), delete (204), delete not found (404).
 - After implementation, run the test suite to verify all tests pass:
   ```
-  cd /home/anju/Kiro/demominikanban/backend && python -m pytest tests/ -v
+  cd backend && python -m pytest tests -v
   ```
 
 ## Workflow

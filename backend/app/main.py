@@ -3,12 +3,17 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .database import engine, Base
+from .database import engine, Base, SessionLocal
 from .exceptions import AppException
 from .routers import auth, tasks
+from .seed import seed_default_user
 
 # Create tables on startup
 Base.metadata.create_all(bind=engine)
+
+# Create the default login on first launch
+with SessionLocal() as _db:
+    seed_default_user(_db)
 
 app = FastAPI(title="Mini Kanban API")
 

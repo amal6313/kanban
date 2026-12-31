@@ -1,78 +1,51 @@
-# MiniKanban - API Guidelines
+---
+inclusion: always
+---
+
+# MiniKanban: API Guidelines
 
 ## Base URL
 
-All endpoints are prefixed with `/api`.
+All endpoints are under `/api`. Current endpoints:
 
-## RESTful Resource Naming
+| Method | Path | Notes |
+|--------|------|-------|
+| GET | `/api/health` | `{"status": "ok"}` |
+| POST | `/api/auth/login` | body `{email, password}`; returns `{access_token, refresh_token, token_type}` |
+| GET, POST | `/api/tasks` | list, create (201) |
+| GET, PUT, DELETE | `/api/tasks/{task_id}` | DELETE returns 204 with no body |
 
-- Use plural nouns: `/api/tasks`, `/api/users`
-- Use resource IDs in paths: `/api/tasks/{task_id}`
-- Nest only when a strong parent-child relationship exists (avoid deep nesting)
+## Resource naming and methods
 
-## HTTP Methods
+- Plural nouns, IDs in the path, shallow nesting.
+- GET returns 200. POST creates with 201. PUT updates (partial payloads allowed, applied with `exclude_unset=True`) with 200. DELETE returns 204.
+- JSON only. Every route declares `response_model` and uses Pydantic schemas.
 
-| Method | Purpose | Success Code |
-|--------|---------|--------------|
-| GET | Retrieve resource(s) | 200 |
-| POST | Create resource | 201 |
-| PUT | Full/partial update | 200 |
-| DELETE | Remove resource | 204 (no body) |
+## Error responses
 
-## Request/Response Format
+Every error uses one envelope, produced by the handlers in `backend/app/main.py`:
 
-- Content-Type: `application/json`
-- Use Pydantic schemas for validation and serialization.
-- Response models explicitly defined via `response_model` on each route.
-- Use `exclude_unset=True` on updates to support partial payloads.
-
-## Error Responses
-
-Return errors as:
 ```json
-{
-  "detail": "Human-readable error message"
-}
+{ "message": "Task not found", "status": 404, "data": [] }
 ```
 
-Standard HTTP status codes:
-- `400` - Bad request / validation error
-- `401` - Not authenticated
-- `403` - Forbidden (insufficient role)
-- `404` - Resource not found
-- `422` - Unprocessable entity (Pydantic validation)
+- Raise `AppException(message, status_code, data=None)` for expected errors.
+- Validation errors (422) fill `data` with `{"location": "body.email", "message": "..."}` items.
+- Unhandled errors return 500 with `"Internal server error"` and an empty `data`.
+- Codes in use: 401 invalid credentials or deactivated account, 404 not found, 422 validation, 500 server error.
 
-## Authentication (Planned)
+The frontend (`authApi.ts`) still reads `detail`, which the API no longer sends, so it falls back to its own messages. Fix this when touching that file.
 
-- JWT Bearer tokens in `Authorization` header.
-- Token endpoint: `POST /api/auth/login` returns `{ "access_token": "...", "token_type": "bearer" }`.
-- Registration: `POST /api/auth/register`.
-- Protected routes use a `get_current_user` dependency.
+## Authentication
 
-## Authorization
+- Login validates the email format and a password of 8 to 128 characters, then returns JWTs (HS256). Access tokens last 30 minutes. Refresh tokens last 7 days and carry `type: "refresh"`.
+- Not implemented: registration, a token refresh endpoint, a `get_current_user` dependency, and any role check. `/api/tasks` is currently open.
+- When protecting routes, add a `get_current_user` dependency that reads `Authorization: Bearer <token>`, and return 401 for a missing or invalid token and 403 for a missing role.
 
-- Role field on User model: `admin` or `user`.
-- Admin-only routes use a `require_admin` dependency.
-- Resource ownership checked in route handlers (users can only modify their own tasks).
+## Pagination (future)
 
-## Pagination (Future)
-
-When list endpoints grow, support:
-```
-GET /api/tasks?skip=0&limit=20
-```
-
-Response includes items directly as a JSON array (current behavior) or wrapped:
-```json
-{
-  "items": [...],
-  "total": 42,
-  "skip": 0,
-  "limit": 20
-}
-```
+When lists grow, support `GET /api/tasks?skip=0&limit=20`. Pick one response shape (plain array or `{items, total, skip, limit}`) and keep it.
 
 ## Versioning
 
-- No URL versioning for now (single `/api` prefix).
-- If breaking changes arise, introduce `/api/v2` alongside `/api` (treated as v1).
+No URL versioning. If a breaking change is needed, add `/api/v2` next to `/api`.
