@@ -4,6 +4,30 @@ import { test, expect, credentials, login } from '../support/board';
 test.use({ storageState: { cookies: [], origins: [] } });
 
 test.describe('login', () => {
+  test('login page has a red background', async ({ page }) => {
+    await page.goto('/login');
+    const form = page.locator('form');
+    const root = form.locator('xpath=../..');
+    await expect(root).toHaveCSS('background-color', 'rgb(239, 68, 68)');
+    await expect(root).not.toHaveClass(/\bbg-gray-50\b/);
+    await expect(form).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(page.getByRole('heading', { name: 'Log In' })).toBeVisible();
+    await expect(page.getByLabel('Email')).toBeVisible();
+    await expect(page.getByLabel('Password')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Log In' })).toBeEnabled();
+  });
+
+  test('board page background is not red', async ({ page }) => {
+    const { email, password } = credentials();
+    await login(page, email, password);
+    await expect(page.getByRole('heading', { name: 'Mini Kanban Board' })).toBeVisible();
+    await expect(page.locator('body')).not.toHaveCSS('background-color', 'rgb(239, 68, 68)');
+    await expect(page.locator('#root > *').first()).not.toHaveCSS(
+      'background-color',
+      'rgb(239, 68, 68)',
+    );
+  });
+
   test('redirects an unauthenticated visitor to the login page', async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/login$/);
