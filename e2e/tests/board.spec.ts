@@ -87,4 +87,31 @@ test.describe('board', () => {
     await page.reload();
     await expect(taskCard(boardColumn(page, 'To Do'), title)).toHaveCount(0);
   });
+
+  test('card has a yellow background', async ({ page }) => {
+    const title = uniqueTitle('yellow');
+    await addTask(page, title);
+
+    const todo = boardColumn(page, 'To Do');
+    await expect(taskCard(todo, title)).toHaveCSS('background-color', 'rgb(255, 235, 59)');
+    await expect(todo).toHaveCSS('background-color', 'rgb(232, 236, 241)');
+  });
+
+  test('card stays yellow after moving', async ({ page }) => {
+    const title = uniqueTitle('yellow-move');
+    await addTask(page, title);
+
+    const yellow = 'rgb(255, 235, 59)';
+    const todoCard = taskCard(boardColumn(page, 'To Do'), title);
+    await expect(todoCard).toHaveCSS('background-color', yellow);
+    await expect(todoCard.getByRole('button', { name: /Move Forward/ })).toHaveCSS('background-color', 'rgb(52, 152, 219)');
+    await expect(todoCard.getByRole('button', { name: 'Delete' })).toHaveCSS('background-color', 'rgb(231, 76, 60)');
+
+    await todoCard.getByRole('button', { name: /Move Forward/ }).click();
+    const progressCard = taskCard(boardColumn(page, 'In Progress'), title);
+    await expect(progressCard).toHaveCSS('background-color', yellow);
+
+    await progressCard.getByRole('button', { name: /Move Forward/ }).click();
+    await expect(taskCard(boardColumn(page, 'Done'), title)).toHaveCSS('background-color', yellow);
+  });
 });
