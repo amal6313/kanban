@@ -20,7 +20,7 @@ This file describes what the code does today. Where the code falls short of the 
 
 ## Known gaps (verify before relying on them)
 
-- No registration endpoint. Users must be inserted into the `users` table directly (see `e2e/support/seed_user.py` for a script that does this).
+- No registration endpoint. The first start seeds one dev login, `user@yopmail.com` (`backend/app/seed.py`). Any other user must be inserted into the `users` table directly. The seeded password is public in the repo, so set `SEED_DEFAULT_USER=false` outside local development.
 - `User.role` (`user` by default) exists but no code checks it. There is no admin behavior.
 - Task endpoints (`/api/tasks`) do not require a token. The frontend board does not send one.
 - `Task.owner_id` is `NOT NULL` with a foreign key to `users.id`, but `TaskCreate` has no `owner_id`. Creating a task through the API is therefore expected to fail with a 500 until an owner is set. The board ignores the response status, so the card silently never appears.

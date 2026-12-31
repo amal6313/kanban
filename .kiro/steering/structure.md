@@ -19,6 +19,7 @@ minikanban/
 │       ├── main.py                 # FastAPI app, CORS, exception handlers, router registration
 │       ├── database.py             # engine, SessionLocal, Base, get_db
 │       ├── exceptions.py           # AppException
+│       ├── seed.py                 # seeds the default dev login on startup
 │       ├── auth/utils.py           # password hashing, JWT create/verify, authenticate_user
 │       ├── models/                 # SQLAlchemy models (task.py, user.py), exported in __init__.py
 │       ├── routers/                # auth.py, tasks.py

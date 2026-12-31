@@ -18,6 +18,7 @@ docker-compose.yml   db, backend, frontend
 FastAPI 0.115.6, Uvicorn 0.34.0, SQLAlchemy 2.0.36 (sync, `Mapped[...]` style), Pydantic 2.10.3, psycopg2-binary, python-jose (JWT), passlib + bcrypt 4.1.3 (pinned: newer bcrypt breaks passlib 1.7.4).
 
 - Tables are created with `Base.metadata.create_all` when `app.main` is imported. There are no migrations.
+- On start, `app/seed.py` creates the dev login `user@yopmail.com` if it is missing (password in the file). It never overwrites an existing user. Set `SEED_DEFAULT_USER=false` to disable it.
 - `DATABASE_URL` defaults to `postgresql://kanban:kanban@db:5432/kanban` (host `db` only resolves inside Docker Compose or the dev container).
 - `SECRET_KEY` signs JWTs and defaults to a dev placeholder. Access tokens last 30 minutes, refresh tokens 7 days.
 - Routers use the prefix `/api/<resource>`. `GET /api/health` returns `{"status": "ok"}`.
@@ -45,7 +46,7 @@ Frontend 3000, backend 8000, PostgreSQL 5432.
 
 Names only. See `.env.example`. Never commit values. `.env` is git-ignored.
 
-`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DATABASE_URL`, `SECRET_KEY`, `REACT_APP_API_URL`, `E2E_USER_EMAIL`, `E2E_USER_PASSWORD`, `E2E_BASE_URL`, `E2E_API_URL`.
+`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DATABASE_URL`, `SECRET_KEY`, `SEED_DEFAULT_USER`, `REACT_APP_API_URL`, `E2E_USER_EMAIL`, `E2E_USER_PASSWORD`, `E2E_BASE_URL`, `E2E_API_URL`.
 
 ## Commands
 
